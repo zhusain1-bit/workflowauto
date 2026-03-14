@@ -1,0 +1,16 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+config/credentials.json
+config/token.json
+data/cache.db
+data/leads_raw/
+data/sent_log.json
+*.egg-info/
+dist/
+build/
+.DS_Store
