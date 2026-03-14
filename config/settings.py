@@ -6,9 +6,12 @@ load_dotenv()
 # Anthropic
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 
-# Google
+# Google (Sheets only — Gmail replaced by Power Automate)
 SPREADSHEET_ID = os.getenv("GOOGLE_SHEETS_SPREADSHEET_ID", "")
-GMAIL_SENDER = os.getenv("GMAIL_SENDER_ADDRESS", "")
+
+# Power Automate (Babson Outlook email sending)
+POWER_AUTOMATE_SEND_URL = os.getenv("POWER_AUTOMATE_SEND_URL", "")
+BABSON_EMAIL = os.getenv("BABSON_EMAIL", "")
 
 # Lead data
 APOLLO_API_KEY = os.getenv("APOLLO_API_KEY", "")
@@ -20,10 +23,8 @@ YOUR_SCHOOL = os.getenv("YOUR_SCHOOL", "Babson College")
 YOUR_COMPANY = os.getenv("YOUR_COMPANY", "ZH Financial Consulting")
 CALENDLY_LINK = os.getenv("CALENDLY_LINK", "")
 
-# Google OAuth scopes
+# Google OAuth scopes (Sheets only)
 GOOGLE_SCOPES = [
-    "https://www.googleapis.com/auth/gmail.send",
-    "https://www.googleapis.com/auth/gmail.readonly",
     "https://www.googleapis.com/auth/spreadsheets",
 ]
 
@@ -38,15 +39,15 @@ SHEET_TOUCHPOINTS = "Touchpoints"
 SHEET_JOBS = "Jobs"
 
 # Daily outreach targets
-MAX_SME_EMAILS_PER_DAY = 20       # 20 personalized SME emails/day
-MAX_BANK_EMAILS_PER_DAY = 20      # 20 personalized bank VP emails/day
-MAX_EMAILS_PER_DAY = 40           # Total cap (SME + bank combined)
+MAX_SME_EMAILS_PER_DAY = 20         # 20 personalized SME emails/day
+MAX_BANK_EMAILS_PER_DAY = 20        # 20 personalized bank VP emails/day
+MAX_EMAILS_PER_DAY = 40             # Total cap (SME + bank combined)
 MAX_COLD_CALL_NUMBERS_PER_DAY = 20  # Phone numbers exported for manual calling
-MAX_LINKEDIN_PER_DAY = 20         # LinkedIn connection requests
+MAX_LINKEDIN_PER_DAY = 20           # LinkedIn connection requests
 
-# Deliverability warmup schedule (start conservative, ramp up)
-# Week 1: 10 total/day | Week 2: 20/day | Week 3+: 40/day
-# Override MAX_EMAILS_PER_DAY in .env as DAILY_EMAIL_LIMIT=20
+# Deliverability warmup schedule
+# Week 1: 10/day | Week 2: 20/day | Week 3+: 40/day
+# Override in .env as DAILY_EMAIL_LIMIT=20
 DAILY_EMAIL_LIMIT = int(os.getenv("DAILY_EMAIL_LIMIT", str(MAX_EMAILS_PER_DAY)))
 
 # Follow-up timing (days)
@@ -59,7 +60,8 @@ def validate_config():
     required = {
         "ANTHROPIC_API_KEY": ANTHROPIC_API_KEY,
         "GOOGLE_SHEETS_SPREADSHEET_ID": SPREADSHEET_ID,
-        "GMAIL_SENDER_ADDRESS": GMAIL_SENDER,
+        "POWER_AUTOMATE_SEND_URL": POWER_AUTOMATE_SEND_URL,
+        "BABSON_EMAIL": BABSON_EMAIL,
     }
     for name, val in required.items():
         if not val:

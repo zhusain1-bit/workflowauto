@@ -45,7 +45,8 @@ from config.settings import (
 )
 from crm import sheets
 from crm.models import Lead, Touchpoint
-from agents.followup import scheduler, message_generator, gmail_client
+from agents.followup import scheduler, message_generator
+from agents.followup import outlook_client as email_client
 
 
 def run_daily(mode: str = "draft", dry_run: bool = False):
@@ -161,7 +162,7 @@ def _process_queue(leads: list, label: str, mode: str, dry_run: bool) -> int:
 
         # Send
         try:
-            result = gmail_client.send_email(lead.email, subject, body)
+            result = email_client.send_email(lead.email, subject, body)
             print(f"  [SENT] {result.get('id', 'ok')}")
             sent_count += 1
         except Exception as e:
@@ -245,7 +246,7 @@ def _export_call_list(dry_run: bool, sme_leads: list = None):
 
 def _check_and_update_replies(all_leads: list, dry_run: bool):
     try:
-        replies = gmail_client.check_replies(since_days=1)
+        replies = email_client.check_replies(since_days=1)
         if not replies:
             print("      No new replies.\n")
             return

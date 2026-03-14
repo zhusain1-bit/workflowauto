@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-test_email.py — Validate your Gmail + Claude setup before going live.
+test_email.py — Validate your Power Automate + Claude + Sheets setup.
 
-Sends a test email to yourself, generates a sample draft with Claude,
+Sends a test email to your Babson Outlook, generates a sample draft with Claude,
 and verifies Google Sheets connectivity.
 
 Usage:
@@ -14,37 +14,25 @@ import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from config.settings import validate_config, GMAIL_SENDER, SPREADSHEET_ID
-from crm.models import Lead
+from config.settings import validate_config, BABSON_EMAIL, SPREADSHEET_ID
 
 
-def test_gmail():
-    print("\n[1/3] Testing Gmail API...")
+def test_power_automate():
+    print("\n[1/3] Testing Power Automate → Babson Outlook...")
     try:
-        from agents.followup.gmail_client import send_email, check_replies
-        result = send_email(
-            to=GMAIL_SENDER,
-            subject="[Test] ZH Financial Outreach System",
-            body=(
-                "This is a test email from your outreach automation system.\n\n"
-                "If you received this, Gmail API is working correctly.\n\n"
-                "— ZH Financial Consulting Outreach Bot"
-            ),
-            bcc_self=False,
-        )
-        print(f"  [PASS] Test email sent! Message ID: {result.get('id', 'unknown')}")
-        print(f"  Check your inbox at {GMAIL_SENDER}")
+        from agents.followup.outlook_client import send_test_email
+        result = send_test_email(to=BABSON_EMAIL)
+        return result
     except Exception as e:
-        print(f"  [FAIL] Gmail error: {e}")
-        print("  Make sure credentials.json is in config/ and you've run OAuth once.")
+        print(f"  [FAIL] Error: {e}")
         return False
-    return True
 
 
 def test_claude():
     print("\n[2/3] Testing Claude API (email draft generation)...")
     try:
         from agents.followup.message_generator import generate_initial_email
+        from crm.models import Lead
 
         sample_lead = Lead(
             first_name="Alex",
@@ -60,14 +48,13 @@ def test_claude():
         print(f"  [PASS] Claude generated a draft:")
         print(f"  Subject: {subject}")
         print(f"  ---")
-        # Print first 200 chars
         print(f"  {body[:300]}...")
         print(f"  ---")
+        return True
     except Exception as e:
         print(f"  [FAIL] Claude error: {e}")
         print("  Check your ANTHROPIC_API_KEY in .env")
         return False
-    return True
 
 
 def test_sheets():
@@ -75,43 +62,55 @@ def test_sheets():
     try:
         from crm.sheets import get_leads
         leads = get_leads("sme")
-        print(f"  [PASS] Connected to Google Sheets (Spreadsheet ID: {SPREADSHEET_ID[:20]}...)")
+        print(f"  [PASS] Connected to Google Sheets!")
+        print(f"  Spreadsheet ID: {SPREADSHEET_ID[:20]}...")
         print(f"  Found {len(leads)} SME leads in the sheet.")
+        if len(leads) == 0:
+            print(f"  (Sheet is empty — run: python scripts/seed_crm.py --setup-headers)")
+        return True
     except Exception as e:
         print(f"  [FAIL] Sheets error: {e}")
-        print("  Make sure your GOOGLE_SHEETS_SPREADSHEET_ID is correct in .env")
-        print("  And run: python scripts/seed_crm.py --setup-headers")
+        print("  Make sure:")
+        print("  1. GOOGLE_SHEETS_SPREADSHEET_ID is set in .env")
+        print("  2. credentials.json is in config/ folder")
+        print("  3. Run: python scripts/seed_crm.py --setup-headers")
         return False
-    return True
 
 
 if __name__ == "__main__":
-    print("=" * 50)
+    print("=" * 55)
     print("  ZH Financial Consulting — Setup Validation")
-    print("=" * 50)
+    print("=" * 55)
 
     if not validate_config():
         print("\n[ABORT] Fix missing config above first.")
         sys.exit(1)
 
     results = {
-        "Gmail": test_gmail(),
-        "Claude": test_claude(),
-        "Sheets": test_sheets(),
+        "Power Automate (Outlook)": test_power_automate(),
+        "Claude API": test_claude(),
+        "Google Sheets": test_sheets(),
     }
 
-    print("\n" + "=" * 50)
+    print("\n" + "=" * 55)
     print("  RESULTS")
-    print("=" * 50)
+    print("=" * 55)
     all_pass = True
     for service, passed in results.items():
         status = "PASS" if passed else "FAIL"
-        print(f"  {service:10} {status}")
+        print(f"  {service:<28} {status}")
         if not passed:
             all_pass = False
 
     if all_pass:
-        print("\n  All systems ready. You can now run:")
+        print("\n  All systems ready. Next step:")
+        print("  python scripts/seed_crm.py --setup-headers")
+        print("  Then add leads and run:")
         print("  python scripts/daily_run.py --dry-run")
     else:
         print("\n  Fix the failures above before running outreach.")
+        if not results["Power Automate (Outlook)"]:
+            print("\n  Power Automate setup guide:")
+            print("  1. make.powerautomate.com → sign in with Babson account")
+            print("  2. Create flow → HTTP trigger → Send an email (V2)")
+            print("  3. See agents/followup/outlook_client.py for full instructions")
