@@ -37,9 +37,17 @@ SHEET_BANK = "Bank_Leads"
 SHEET_TOUCHPOINTS = "Touchpoints"
 SHEET_JOBS = "Jobs"
 
-# Outreach limits (deliverability warmup)
-MAX_EMAILS_PER_DAY = 10       # Increase to 20 in week 2, 40 in week 3+
-MAX_LINKEDIN_PER_DAY = 20     # Connection requests
+# Daily outreach targets
+MAX_SME_EMAILS_PER_DAY = 20       # 20 personalized SME emails/day
+MAX_BANK_EMAILS_PER_DAY = 20      # 20 personalized bank VP emails/day
+MAX_EMAILS_PER_DAY = 40           # Total cap (SME + bank combined)
+MAX_COLD_CALL_NUMBERS_PER_DAY = 20  # Phone numbers exported for manual calling
+MAX_LINKEDIN_PER_DAY = 20         # LinkedIn connection requests
+
+# Deliverability warmup schedule (start conservative, ramp up)
+# Week 1: 10 total/day | Week 2: 20/day | Week 3+: 40/day
+# Override MAX_EMAILS_PER_DAY in .env as DAILY_EMAIL_LIMIT=20
+DAILY_EMAIL_LIMIT = int(os.getenv("DAILY_EMAIL_LIMIT", str(MAX_EMAILS_PER_DAY)))
 
 # Follow-up timing (days)
 FOLLOWUP_1_DELAY = 3
