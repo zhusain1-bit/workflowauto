@@ -230,8 +230,27 @@ def add_jobs_bulk(jobs: list[JobPosting]) -> int:
 # ---------------------------------------------------------------------------
 
 def setup_sheet_headers() -> None:
-    """Write headers to all tabs. Run once when setting up the spreadsheet."""
+    """Create tabs and write headers. Run once when setting up the spreadsheet."""
     service = get_sheets_service()
+
+    # First, create any missing tabs
+    tab_names = [SHEET_SME, SHEET_BANK, SHEET_TOUCHPOINTS, SHEET_JOBS]
+    spreadsheet = service.get(spreadsheetId=SPREADSHEET_ID).execute()
+    existing_tabs = {s["properties"]["title"] for s in spreadsheet.get("sheets", [])}
+
+    requests_body = []
+    for tab in tab_names:
+        if tab not in existing_tabs:
+            requests_body.append({
+                "addSheet": {"properties": {"title": tab}}
+            })
+
+    if requests_body:
+        service.batchUpdate(
+            spreadsheetId=SPREADSHEET_ID,
+            body={"requests": requests_body},
+        ).execute()
+        print(f"  Created {len(requests_body)} new tab(s).")
 
     headers = {
         SHEET_SME: [[
